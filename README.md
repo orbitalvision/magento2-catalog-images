@@ -2,6 +2,9 @@
 
 Add a fabric once and show it on every eligible configurable sofa. Magento stores OV25 product, fabric and leg SKUs. Magento renders a stable `images.orbital.vision` SKU URL for each of five widths. The shopper’s browser requests its chosen width directly from Orbital. The included warmer requests every size before a shopper needs it.
 
+> [!IMPORTANT]
+> Always cache the `images.orbital.vision` URL. Never cache the `cdn.orbital.vision` URL it redirects to.
+
 This reference module targets Magento Open Source 2.4.8-p5, PHP templates and a Varnish full-page cache. It includes a native Admin form, a fabric CSV importer, a collection and a product-page template. The optional sample catalogue uses existing public OV25 cutouts for three sofas.
 
 For a screenshot walkthrough of the Admin form, saved options, product gallery and page warmer, see the [Magento integration guide](https://docs.orbital.vision/docs/developer/magento).
@@ -96,5 +99,3 @@ Fabric and leg links still point to Magento pages. JavaScript fetches the select
 The fabric importer runs synchronously and commits each fabric separately. If a later row fails, correct it and reimport. Plan background processing for a larger catalogue. The public resolver can return fallback imagery for an incomplete combination. Confirm cutout coverage in OV25 when introducing a fabric. Failed image requests leave the warm pass incomplete.
 
 For Fastly, preserve the fabric and leg query parameters in the page cache key, connect the library purge to the delivery service, and use the cache diagnostics available on that service. Keeping the stable SKU URL lets Orbital refresh the image behind it while Magento continues serving the cached page. Image warming reaches the CDN location serving the worker.
-
-**Upgrading an earlier install?** Deploy the updated module and warmer through your usual Magento release process. Purge the affected collection and product pages from Magento and your full-page cache once to remove old CDN links. Run the warmer and inspect a page-cache hit. Its cutout **src**, every **srcset** width and the gallery’s full-size link should start with **https://images.orbital.vision/**.
