@@ -12,7 +12,7 @@ import re
 import sys
 import time
 from urllib.parse import parse_qs, urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 IMAGE_ACCEPT = "image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
 
@@ -31,6 +31,10 @@ class StorePage(HTMLParser):
             if "ov-card" in classes:
                 # Product cards link to a particular fabric. Warm its default PDP as well.
                 self.links.append(fields["href"].partition("?")[0])
+        if tag == "a" and "ov-photo" in classes:
+            resize_width(fields["href"])
+        if tag == "img" and "ov-gallery-thumb" in classes:
+            resize_width(fields["src"])
         if tag == "img" and "srcset" in fields:
             self.images.append(fields)
 
@@ -45,13 +49,14 @@ def fetch(url):
 
 def resize_width(url):
     parsed = urlsplit(url)
-    query = parse_qs(parsed.query)
-    width, = query.get("w", [""])
-    if (parsed.scheme != "https" or parsed.netloc != "cdn.orbital.vision"
-            or not parsed.path.startswith("/rs/") or set(query) != {"w"}
-            or not width.isdecimal() or int(width) <= 0):
-        raise ValueError(f"Unexpected OV25 resize URL: {url}")
-    return int(width)
+    query = parse_qs(parsed.query, keep_blank_values=True)
+    widths = query.get("w", [])
+    if (parsed.scheme != "https" or parsed.netloc != "images.orbital.vision"
+            or not re.fullmatch(r"/[a-z0-9]+(?:-[a-z0-9]+)*/[^/]+\.webp", parsed.path)
+            or parsed.fragment or set(query) != {"match", "w"} or query["match"] != ["sku"]
+            or len(widths) != 1 or not widths[0].isdecimal() or int(widths[0]) <= 0):
+        raise ValueError(f"Expected a width-specific OV25 SKU URL in the page: {url}")
+    return int(widths[0])
 
 
 def verify_image(image):
@@ -70,11 +75,32 @@ def verify_image(image):
     return urls
 
 
+def fresh_seconds(headers):
+    control = headers.get("Cache-Control", "").lower()
+    if any(token.strip() in {"no-cache", "no-store", "private"} for token in control.split(",")):
+        return 0
+    max_age = re.search(r"(?:^|,)\s*s-maxage=(\d+)", control) or re.search(r"(?:^|,)\s*max-age=(\d+)", control)
+    return max(0, int(max_age[1]) - int(headers.get("Age", 0))) if max_age else 0
+
+
+class ImageRedirect(HTTPRedirectHandler):
+    def __init__(self):
+        self.fresh_until = time.monotonic() + 3600
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        if code != 307 or target.scheme != "https" or target.netloc != "cdn.orbital.vision":
+            raise ValueError(f"Unexpected image redirect from {req.full_url}")
+        self.fresh_until = min(self.fresh_until, time.monotonic() + fresh_seconds(headers))
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_image(url):
     request = Request(url, headers={"Accept": IMAGE_ACCEPT})
-    with urlopen(request, timeout=30) as response:
+    redirect = ImageRedirect()
+    with build_opener(redirect).open(request, timeout=30) as response:
         content_type = response.headers.get_content_type()
-        if response.status != 200 or not content_type.startswith("image/") or response.geturl() != url:
+        if response.status != 200 or not content_type.startswith("image/"):
             raise ValueError(f"Expected an image at {url}, got {response.status} {content_type}")
         size = 0
         while chunk := response.read(64 * 1024):
@@ -82,17 +108,12 @@ def fetch_image(url):
         length = response.headers.get("Content-Length")
         if not size or (length is not None and size != int(length)):
             raise ValueError(f"Incomplete image body at {url}")
-        control = response.headers.get("Cache-Control", "").lower()
-        max_age = re.search(r"(?:^|,)\s*s-maxage=(\d+)", control) or re.search(r"(?:^|,)\s*max-age=(\d+)", control)
-        remaining = max(0, int(max_age[1]) - int(response.headers.get("Age", 0))) if max_age else 0
-        if any(token.strip() in {"no-cache", "no-store", "private"} for token in control.split(",")):
-            remaining = 0
         return {
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "bytes": size,
             "content_type": content_type,
             "cdn_cache_header": response.headers.get("X-Cache"),
-        }, time.monotonic() + min(3600, remaining)
+        }, min(redirect.fresh_until, time.monotonic() + fresh_seconds(response.headers))
 
 
 def warm_images(urls, recent):
