@@ -20,7 +20,7 @@ class Sofas extends Template implements IdentityInterface
         Context $context,
         private CollectionFactory $collections,
         private CatalogueVariants $catalogue,
-        private SkuImageResolver $resolver,
+        private SkuImageResolver $imageResolver,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -28,7 +28,7 @@ class Sofas extends Template implements IdentityInterface
 
     private function products(): array
     {
-        if ($this->resolver->account() === '') {
+        if ($this->imageResolver->account() === '') {
             return [];
         }
         return $this->sofas ??= $this->collections->create()->addStoreFilter()
