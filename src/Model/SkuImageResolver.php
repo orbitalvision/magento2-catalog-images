@@ -33,7 +33,10 @@ class SkuImageResolver
         return self::RESOLVER_HOST . '/' . $account . '/' . $key . '.webp?match=sku';
     }
 
-    /** @return array{base: string, match: string}|null */
+    /**
+     * Inspect the current asset for import validation. Use url() for storefront links.
+     * @return array{base: string, match: string}|null
+     */
     public function lookup(string $resolverUrl): ?array
     {
         $client = $this->http->create();

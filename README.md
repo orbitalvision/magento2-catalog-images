@@ -1,6 +1,6 @@
 # OV25 Catalog Images for Magento 2
 
-Add a fabric once and show it on every eligible configurable sofa. Magento stores OV25 product, fabric and leg SKUs. During server-side rendering, the module resolves the selected combination into five image sizes. The included warmer requests every size before a shopper needs it.
+Add a fabric once and show it on every eligible configurable sofa. Magento stores OV25 product, fabric and leg SKUs. Magento renders a stable `images.orbital.vision` SKU URL for each of five widths. The shopper’s browser requests its chosen width directly from Orbital. The included warmer requests every size before a shopper needs it.
 
 This reference module targets Magento Open Source 2.4.8-p5, PHP templates and a Varnish full-page cache. It includes a native Admin form, a fabric CSV importer, a collection and a product-page template. The optional sample catalogue uses existing public OV25 cutouts for three sofas.
 
@@ -52,10 +52,10 @@ Use a disposable Magento store with PHP 8.3 or 8.4, a working search engine and 
 ## Trace an image request
 
 1. Magento looks up the selected configurable child. For Nori in Ochre with natural oak legs, its OV25 segments are **Nori-LrgSofa**, **ChamOch** and **NatNon**.
-2. PHP sends a HEAD request to the [public SKU resolver](https://images.orbital.vision/arlo-and-jacob/Nori-LrgSofa~ChamOch~NatNon.webp?match=sku&w=400). It reads the CDN asset path from the redirect.
-3. PHP emits the image **src**, **srcset**, **sizes** and full-size link in the initial HTML. The five **/rs/** URLs request 250, 400, 720, 1080 and 1450 pixels. The browser can select its width with JavaScript disabled.
+2. Magento builds the SKU URL from the account and those segments. The 400 px candidate is [Nori in Ochre with natural oak legs](https://images.orbital.vision/arlo-and-jacob/Nori-LrgSofa~ChamOch~NatNon.webp?match=sku&w=400).
+3. PHP emits the image **src**, **srcset**, **sizes** and full-size link in the initial HTML. Every cutout link in the cached HTML uses **images.orbital.vision**. The **w** values are 250, 400, 720, 1080 and 1450. The browser chooses its width and follows Orbital’s temporary redirect to download the current image.
 4. Saving a fabric updates the affected stock and price indexes and purges tagged pages. A warmer GET to a cold page triggers SSR. The warmer follows product, fabric and leg links, reads the declared image URLs and downloads every distinct resize. A warm page-cache hit serves the stored HTML directly.
-5. The worker reuses successful downloads for up to one hour, capped by the remaining advertised cache lifetime. Failed downloads leave the pass incomplete. Visitors can reach the storefront while warming runs.
+5. The warmer keys its report by the original SKU URL. It reuses a successful check for up to one hour, capped by the remaining freshness of both the redirect and the image. Failed downloads leave the pass incomplete. Visitors can reach the storefront while warming runs.
 
 ## Add a 3D view to the gallery
 
@@ -69,7 +69,7 @@ Fabric and leg links still point to Magento pages. JavaScript fetches the select
 
 | Responsibility | Entry point |
 | --- | --- |
-| Build a SKU request and read the CDN redirect | [SkuImageResolver.php](src/Model/SkuImageResolver.php) |
+| Build a SKU URL and validate fabric imports | [SkuImageResolver.php](src/Model/SkuImageResolver.php) |
 | Build the width URLs and HTML srcset | [ResponsiveImage.php](src/Model/ResponsiveImage.php) |
 | Select a sellable child and its fabric or leg | [CatalogueVariants.php](src/Model/CatalogueVariants.php) |
 | Render the image in Magento | [product.phtml](src/view/frontend/templates/product.phtml) |
@@ -93,6 +93,8 @@ Fabric and leg links still point to Magento pages. JavaScript fetches the select
 
 ## Delivery and limits
 
-The fabric importer runs synchronously and commits each fabric separately. If a later row fails, correct it and reimport. Plan background processing for a larger catalogue. The public resolver can return fallback imagery for an incomplete combination. Confirm cutout coverage in OV25 when introducing a fabric. If a redirect is temporarily unavailable, the storefront emits width-specific SKU resolver links and the warmer reports an incomplete pass.
+The fabric importer runs synchronously and commits each fabric separately. If a later row fails, correct it and reimport. Plan background processing for a larger catalogue. The public resolver can return fallback imagery for an incomplete combination. Confirm cutout coverage in OV25 when introducing a fabric. Failed image requests leave the warm pass incomplete.
 
-For Fastly, preserve the fabric and leg query parameters in the page cache key, connect the library purge to the delivery service, and use the cache diagnostics available on that service. Direct CDN asset URLs remain in cached HTML until expiry or invalidation. Purge affected pages when replacing a cutout behind an unchanged SKU. Image warming reaches the CDN location serving the worker.
+For Fastly, preserve the fabric and leg query parameters in the page cache key, connect the library purge to the delivery service, and use the cache diagnostics available on that service. Keeping the stable SKU URL lets Orbital refresh the image behind it while Magento continues serving the cached page. Image warming reaches the CDN location serving the worker.
+
+**Upgrading an earlier install?** Deploy the updated module and warmer through your usual Magento release process. Purge the affected collection and product pages from Magento and your full-page cache once to remove old CDN links. Run the warmer and inspect a page-cache hit. Its cutout **src**, every **srcset** width and the gallery’s full-size link should start with **https://images.orbital.vision/**.
