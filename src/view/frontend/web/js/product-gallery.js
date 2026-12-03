@@ -6,43 +6,49 @@ define(['./product-scene'], function (mountScene) {
         const controls = product.querySelector('.ov-gallery-controls');
         const status = product.querySelector('.ov-scene-status');
         const sceneUrl = product.dataset.sceneUrl;
-        let scene;
+        const notice = stage.querySelector('.ov-scene-notice');
+        const label = notice.querySelector('span');
         let view = 'photo';
-        let ready = false;
-        let message = '';
+        let sceneState = 'loading';
+        let sceneMessage = '';
         let request;
 
         function paint() {
-            const visible = view === 'scene' && ready;
-            scene?.show(visible);
+            const state = request ? 'loading' : sceneState;
+            const visible = view === 'scene' && state === 'ready';
+            scene.show(visible);
             stage.querySelector('.ov-photo').hidden = visible;
-            const hint = view === 'scene' ? (ready ? 'Drag to rotate.' : message) : '';
+            notice.hidden = view === 'photo' || visible;
+            notice.classList.toggle('is-loading', state === 'loading');
+            const text = notice.hidden ? '' : (state === 'loading' ? 'Loading 3D view…' : sceneMessage);
+            if (label.textContent !== text) label.textContent = text;
+            const hint = visible ? 'Drag to rotate.' : '';
             if (status.textContent !== hint) status.textContent = hint;
             for (const button of controls.querySelectorAll('button')) {
                 button.setAttribute('aria-pressed', String(button.dataset.view === view));
             }
         }
 
-        function selectView(next) {
-            view = next;
-            if (view === 'scene' && !scene) {
-                scene = mountScene(stage, sceneUrl, product.querySelector('h1').textContent + ' in 3D',
-                    (text, synced) => {
-                        message = text;
-                        ready = synced;
-                        paint();
-                    });
-                scene.select(product.dataset.fabricSku, product.dataset.legSku);
-            }
-            paint();
-        }
+        // Prepare the selected variation behind the photo as soon as the gallery starts.
+        const scene = mountScene(stage, sceneUrl, product.querySelector('h1').textContent + ' in 3D',
+            (state, message = '') => {
+                sceneState = state;
+                sceneMessage = message;
+                paint();
+            });
+        scene.select(product.dataset.fabricSku, product.dataset.legSku);
 
         // Request the same cacheable URL as normal navigation. PHP owns the price, cart and srcset.
         async function selectVariant(url, push, optionGroup) {
             request?.abort();
-            if (push && url === location.href) return;
+            if (push && url === location.href) {
+                request = undefined;
+                paint();
+                return;
+            }
             const current = new AbortController();
             request = current;
+            paint();
             try {
                 const response = await fetch(url, {signal: current.signal});
                 if (!response.ok) throw new Error('Product page unavailable');
@@ -65,8 +71,8 @@ define(['./product-scene'], function (mountScene) {
                 product.dataset.fabricSku = next.dataset.fabricSku;
                 product.dataset.legSku = next.dataset.legSku;
                 if (push) history.pushState(null, '', url);
-                scene?.select(product.dataset.fabricSku, product.dataset.legSku);
-                paint();
+                request = undefined;
+                scene.select(product.dataset.fabricSku, product.dataset.legSku);
                 if (optionGroup) {
                     const group = Array.from(nextOptions.querySelectorAll('fieldset')).find(
                         fieldset => fieldset.querySelector('legend').textContent === optionGroup
@@ -82,7 +88,9 @@ define(['./product-scene'], function (mountScene) {
         controls.hidden = false;
         controls.addEventListener('click', event => {
             const button = event.target.closest('button[data-view]');
-            if (button) selectView(button.dataset.view);
+            if (!button) return;
+            view = button.dataset.view;
+            paint();
         });
         product.addEventListener('click', event => {
             const link = event.target.closest('a.ov-choice');

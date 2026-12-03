@@ -50,7 +50,42 @@
 }
 .ov-gallery-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .ov-gallery .ov-gallery-controls .ov-gallery-thumb { width: 64px; height: 36px; object-fit: contain; }
-.ov-scene-status:empty { display: none; }
+.ov-stage .ov-scene-notice {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: 85%;
+    box-sizing: border-box;
+    padding: 12px 18px;
+    border-radius: 24px;
+    background: #fff;
+    color: #302923;
+    box-shadow: 0 2px 12px rgba(45, 37, 31, .18);
+    font: 600 15px/1.4 system-ui, sans-serif;
+    pointer-events: none;
+}
+.ov-stage .ov-scene-notice[hidden], .ov-scene-status:empty { display: none; }
+.ov-scene-notice.is-loading::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    flex: none;
+    box-sizing: border-box;
+    border: 2px solid #d9d3cd;
+    border-top-color: #413831;
+    border-radius: 50%;
+    animation: ov-gallery-spin .8s linear infinite;
+}
+@keyframes ov-gallery-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+    .ov-scene-notice.is-loading::before { animation: none; }
+}
 .ov-gallery-controls [data-view="scene"]::after {
     content: "⟳";
     position: absolute;

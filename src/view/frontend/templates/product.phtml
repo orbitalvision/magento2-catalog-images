@@ -30,6 +30,9 @@ $sceneUrl = $block->configuratorUrl($productSku);
              sizes="(min-width: 1440px) 920px, (min-width: 768px) 65vw, 100vw"
              alt="<?= $escaper->escapeHtmlAttr($name . ' in ' . $current['fabricLabel']) ?>">
       </a>
+      <?php if ($sceneUrl): ?>
+        <div class="ov-scene-notice" role="status" aria-atomic="true" hidden><span></span></div>
+      <?php endif; ?>
     </div>
     <?php if ($sceneUrl): ?>
       <div class="ov-gallery-controls" role="group" aria-label="Product gallery" hidden>
@@ -42,7 +45,7 @@ $sceneUrl = $block->configuratorUrl($productSku);
           View in 3D
         </button>
       </div>
-      <p class="ov-scene-status" role="status"></p>
+      <p class="ov-scene-status"></p>
     <?php endif; ?>
     <?php if ($product->getData('description')): ?><p><?= $escaper->escapeHtml(strip_tags($product->getData('description'))) ?></p><?php endif; ?>
   </div>

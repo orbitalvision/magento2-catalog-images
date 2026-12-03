@@ -57,7 +57,7 @@ Use a disposable Magento store with PHP 8.3 or 8.4, a working search engine and 
 
 In **Stores → Configuration → Catalog → OV25 Images → 3D gallery**, enter the account’s browser-visible **Product Configurator Access** key in **Storefront embed key**. Choose **Save Config**. The key’s account needs to recognise the same product, fabric and leg SKUs used for the cutout. Leaving this field empty gives shoppers a photo-only gallery.
 
-Open a product and select **View in 3D**. The first click mounts one OV25 iframe for that product SKU. The photo covers the viewer until the configurator confirms the selected fabric and any leg finish. The shopper can then drag the sofa to rotate it.
+Opening a product starts one OV25 iframe behind the photo. It loads the model and applies the selected fabric and leg even while the shopper stays on **Photo**. Choose **View in 3D** to reveal the prepared scene. If it is still loading, a spinner appears in the centre of the gallery until the selected variation is ready.
 
 Fabric and leg links still point to Magento pages. JavaScript fetches the selected page’s server-rendered photo, price and basket fields. It finds the matching SKUs in the iframe’s **CONFIGURATOR_STATE**, then sends **SELECT_SELECTION** with the option, group and selection IDs. Switching between Photo and 3D, changing variations and using Back or Forward all reuse that iframe on the product page. The page warmer continues to fetch HTML and image sizes. The shopper’s browser loads the interactive scene.
 

@@ -35,13 +35,13 @@ define([], function () {
         function sync() {
             clearTimeout(retry);
             if (error) {
-                onStatus('The 3D view is unavailable. You can still view the product photo.', false);
+                onStatus('unavailable', 'The 3D view is unavailable.');
                 return;
             }
             if (!busy && state && desired.length) {
                 const selections = desired.map(sku => findSelection(state.options, sku));
                 if (selections.includes(null)) {
-                    onStatus('3D is unavailable for this combination. Showing the selected photo.', false);
+                    onStatus('unavailable', '3D is unavailable for this combination.');
                     return;
                 }
                 // Apply one change at a time. A renderer can ignore commands while loading materials.
@@ -49,7 +49,7 @@ define([], function () {
                     current => current.optionId === target.optionId && current.selectionId === target.selectionId
                 ));
                 if (!next) {
-                    onStatus('', true);
+                    onStatus('ready');
                     return;
                 }
                 if (Date.now() - lastSent >= 800) {
@@ -58,10 +58,10 @@ define([], function () {
                 }
             }
             if (Date.now() - started > 60000) {
-                onStatus('The 3D view is taking longer than expected. Showing the selected photo.', false);
+                onStatus('unavailable', 'The 3D view is taking longer than expected.');
                 return;
             }
-            onStatus('Loading the selected sofa in 3D…', false);
+            onStatus('loading');
             retry = setTimeout(sync, 850);
         }
 
