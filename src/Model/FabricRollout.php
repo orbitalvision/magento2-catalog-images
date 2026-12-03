@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Ov25\ImageResolver\Model;
 
-use Magento\Catalog\Api\ProductAttributeOptionManagementInterface;
-use Magento\Eav\Api\Data\AttributeOptionInterfaceFactory;
 use Magento\Framework\App\Cache\TypeListInterface;
 use Magento\Framework\App\Config\ReinitableConfigInterface;
-use Magento\Framework\App\Config\Storage\WriterInterface;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Event\ManagerInterface;
 use Magento\Framework\Exception\LocalizedException;
@@ -22,12 +19,10 @@ class FabricRollout
     public function __construct(
         private Library $library,
         private SkuImageResolver $resolver,
-        private ProductAttributeOptionManagementInterface $options,
-        private AttributeOptionInterfaceFactory $optionFactory,
+        private FabricOptions $options,
         private VariationPlanner $planner,
         private VariationWriter $variations,
         private ResourceConnection $resource,
-        private WriterInterface $writer,
         private ReinitableConfigInterface $config,
         private TypeListInterface $cache,
         private ManagerInterface $events,
@@ -38,15 +33,7 @@ class FabricRollout
 
     public function referenceOptions(): array
     {
-        $codes = $this->library->codes('fabric');
-        $references = [];
-        foreach ($this->options->getItems('fabric') as $option) {
-            $sku = $codes[$option->getValue()] ?? null;
-            if ($sku) {
-                $references[$sku] = $option->getLabel();
-            }
-        }
-        return $references;
+        return $this->options->referenceLabels($this->library->codes('fabric'));
     }
 
     public function apply(string $label, string $sku, string $reference, string $adjustment): array
@@ -72,18 +59,7 @@ class FabricRollout
         if ($referenceId === false || $reference === $sku) {
             throw new LocalizedException(__('Choose an existing, different reference fabric.'));
         }
-        $optionId = null;
-        foreach ($this->options->getItems('fabric') as $option) {
-            if ($option->getValue() && mb_strtolower((string) $option->getLabel()) === mb_strtolower($label)) {
-                $optionId = (int) $option->getValue();
-                break;
-            }
-        }
-        $mappedId = array_search($sku, $mappings, true);
-        if (($mappedId !== false && (int) $mappedId !== $optionId)
-            || (isset($mappings[$optionId]) && $mappings[$optionId] !== $sku)) {
-            throw new LocalizedException(__('This fabric name or SKU already belongs to a different mapping.'));
-        }
+        $optionId = $this->options->existingId($label, $sku, $mappings);
         $this->resolver->verifyFabric($sku);
         $plan = $this->planner->plan((int) $referenceId, $optionId, $sku, $adjustment);
         if (!$plan['parents'] && !$plan['existing']) {
@@ -95,26 +71,13 @@ class FabricRollout
         $db->beginTransaction();
         try {
             $createdOption = $optionId === null;
-            if ($createdOption) {
-                $option = $this->optionFactory->create()->setLabel($label)->setSortOrder(100)->setIsDefault(false);
-                $optionId = (int) $this->options->add('fabric', $option);
-                if (!$optionId) {
-                    throw new LocalizedException(__('Magento could not create the fabric option.'));
-                }
-            }
+            $optionId ??= $this->options->create($label);
             foreach ($plan['parents'] as $parent) {
                 $newIds = $this->variations->attach($parent, $label, $optionId);
                 $created += count($newIds);
                 $affected = array_merge($affected, $newIds);
             }
-            if ($mappedId === false) {
-                $mappings[$optionId] = $sku;
-                $rows = [];
-                foreach ($mappings as $id => $code) {
-                    $rows['option_' . $id] = ['option_id' => (string) $id, 'sku' => $code];
-                }
-                $this->writer->save('ov25_images/library/fabric', json_encode($rows, JSON_THROW_ON_ERROR));
-            }
+            $this->options->saveMapping($mappings, $optionId, $sku);
             $db->commit();
         } catch (\Throwable $error) {
             if ($db->getTransactionLevel()) {
@@ -138,5 +101,4 @@ class FabricRollout
             'skipped' => $plan['skipped'],
         ];
     }
-
 }

@@ -4,6 +4,8 @@ Add a fabric once and show it on every eligible configurable sofa. Magento store
 
 This reference module targets Magento Open Source 2.4.8-p5, PHP templates and a Varnish full-page cache. It includes a native Admin form, a fabric CSV importer, a collection and a product-page template. The optional sample catalogue uses existing public OV25 cutouts for three sofas.
 
+For a screenshot walkthrough of the Admin form, saved options, product gallery and page warmer, see the [Magento integration guide](https://docs.orbital.vision/docs/developer/magento).
+
 ## Run the example
 
 Use a disposable Magento store with PHP 8.3 or 8.4, a working search engine and a page cache. Python 3.10 or later runs the warmer. The example uses Magento CatalogInventory for stock.
@@ -72,7 +74,8 @@ Fabric and leg links still point to Magento pages. JavaScript fetches the select
 | Switch gallery views and apply a server-rendered variation | [product-gallery.js](src/view/frontend/web/js/product-gallery.js) |
 | Mount the configurator and select its fabric and legs by SKU | [product-scene.js](src/view/frontend/web/js/product-scene.js) |
 | Read one fabric per CSV row | [FabricCsv.php](src/Model/Import/FabricCsv.php) |
-| Create the option, commit changes, index and purge | [FabricRollout.php](src/Model/FabricRollout.php) |
+| Commit a fabric rollout, reindex and purge | [FabricRollout.php](src/Model/FabricRollout.php) |
+| Find or create the Magento fabric option and store its SKU | [FabricOptions.php](src/Model/FabricOptions.php) |
 | Decide which children are missing | [VariationPlanner.php](src/Model/Import/VariationPlanner.php) |
 | Create and link simple products | [VariationWriter.php](src/Model/Import/VariationWriter.php) |
 | Crawl pages, fetch images and verify cache hits | [warm.py](examples/warm.py) |

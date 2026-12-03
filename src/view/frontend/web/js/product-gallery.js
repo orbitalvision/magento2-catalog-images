@@ -42,6 +42,25 @@ define(['./product-scene'], function (mountScene) {
         scene.select(product.dataset.fabricSku, product.dataset.legSku);
 
         // Request the same cacheable URL as normal navigation. PHP owns the price, cart and srcset.
+        async function loadVariation(url, signal) {
+            const response = await fetch(url, {signal});
+            if (!response.ok) throw new Error('Product page unavailable');
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const next = html.querySelector('.ov-product');
+            if (!next || next.dataset.sceneUrl !== sceneUrl || next.dataset.productSku !== product.dataset.productSku) {
+                throw new Error('Product changed');
+            }
+            // Decode in the live document so the browser uses the same srcset candidate as the gallery.
+            const nextPhoto = document.importNode(next.querySelector('.ov-photo'), true);
+            const image = nextPhoto.querySelector('img');
+            try {
+                await image.decode();
+            } catch {
+                // Leave the link and alt text usable if the requested image cannot be displayed.
+            }
+            return {next, nextPhoto, nextOptions: next.querySelector('.ov-options')};
+        }
+
         async function selectVariant(url, push, optionGroup) {
             request?.abort();
             if (push && url === location.href) {
@@ -53,24 +72,9 @@ define(['./product-scene'], function (mountScene) {
             request = current;
             paint();
             try {
-                const response = await fetch(url, {signal: current.signal});
-                if (!response.ok) throw new Error('Product page unavailable');
-                const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-                const next = html.querySelector('.ov-product');
-                if (!next || next.dataset.sceneUrl !== sceneUrl || next.dataset.productSku !== product.dataset.productSku) {
-                    throw new Error('Product changed');
-                }
+                const variation = await loadVariation(url, current.signal);
                 if (current.signal.aborted) return;
-                // Decode in the live document so the browser uses the same srcset candidate as the gallery.
-                const nextPhoto = document.importNode(next.querySelector('.ov-photo'), true);
-                const image = nextPhoto.querySelector('img');
-                try {
-                    await image.decode();
-                } catch {
-                    // Leave the link and alt text usable if the requested image cannot be displayed.
-                }
-                if (current.signal.aborted) return;
-                const nextOptions = next.querySelector('.ov-options');
+                const {next, nextPhoto, nextOptions} = variation;
                 const options = product.querySelector('.ov-options');
                 const formKey = options.querySelector('input[name="form_key"]')?.value;
                 if (formKey) nextOptions.querySelector('input[name="form_key"]').value = formKey;

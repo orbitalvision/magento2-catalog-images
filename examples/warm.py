@@ -127,7 +127,8 @@ def warm(collection_url, recent=None, manifest=None):
         if url in pages:
             continue
         state, page = fetch(url)
-        path = urlsplit(url).path
+        parsed_url = urlsplit(url)
+        path = parsed_url.path + (f"?{parsed_url.query}" if parsed_url.query else "")
         if not page.images:
             raise ValueError(f"No SSR product images on {path}")
         sizes = [size for image in page.images for size in verify_image(image)]
@@ -140,7 +141,7 @@ def warm(collection_url, recent=None, manifest=None):
             destination = urlsplit(target)
             if (destination.scheme, destination.netloc) == (origin.scheme, origin.netloc) and target not in pages:
                 queue.append(target)
-        print(f"{state:>4}  {path}  ({len(page.images)} responsive images)", flush=True)
+        print(f"{state or '?':>4}  {path}  ({len(page.images)} responsive images)", flush=True)
 
     fetched = warm_images(image_urls, recent)
     for url, entry in pages.items():
