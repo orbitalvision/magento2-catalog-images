@@ -11,18 +11,21 @@ define(['./product-scene'], function (mountScene) {
         let view = 'photo';
         let sceneState = 'loading';
         let sceneMessage = '';
+        let showingScene = false;
         let request;
 
         function paint() {
-            const state = request ? 'loading' : sceneState;
-            const visible = view === 'scene' && state === 'ready';
-            scene.show(visible);
-            stage.querySelector('.ov-photo').hidden = visible;
-            notice.hidden = view === 'photo' || visible;
+            const state = request && sceneState !== 'unavailable' ? 'loading' : sceneState;
+            // A material change keeps the live camera on screen. The iframe handles its own blend.
+            if (view === 'photo' || state === 'unavailable') showingScene = false;
+            else if (state === 'ready') showingScene = true;
+            scene.show(showingScene);
+            stage.querySelector('.ov-photo').hidden = showingScene;
+            notice.hidden = view === 'photo' || showingScene;
             notice.classList.toggle('is-loading', state === 'loading');
             const text = notice.hidden ? '' : (state === 'loading' ? 'Loading 3D view…' : sceneMessage);
             if (label.textContent !== text) label.textContent = text;
-            const hint = visible ? 'Drag to rotate.' : '';
+            const hint = showingScene ? 'Drag to rotate.' : '';
             if (status.textContent !== hint) status.textContent = hint;
             for (const button of controls.querySelectorAll('button')) {
                 button.setAttribute('aria-pressed', String(button.dataset.view === view));
@@ -58,7 +61,15 @@ define(['./product-scene'], function (mountScene) {
                     throw new Error('Product changed');
                 }
                 if (current.signal.aborted) return;
-                const nextPhoto = next.querySelector('.ov-photo');
+                // Decode in the live document so the browser uses the same srcset candidate as the gallery.
+                const nextPhoto = document.importNode(next.querySelector('.ov-photo'), true);
+                const image = nextPhoto.querySelector('img');
+                try {
+                    await image.decode();
+                } catch {
+                    // Leave the link and alt text usable if the requested image cannot be displayed.
+                }
+                if (current.signal.aborted) return;
                 const nextOptions = next.querySelector('.ov-options');
                 const options = product.querySelector('.ov-options');
                 const formKey = options.querySelector('input[name="form_key"]')?.value;

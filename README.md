@@ -59,7 +59,7 @@ In **Stores → Configuration → Catalog → OV25 Images → 3D gallery**, ente
 
 Opening a product starts one OV25 iframe behind the photo. It loads the model and applies the selected fabric and leg even while the shopper stays on **Photo**. Choose **View in 3D** to reveal the prepared scene. If it is still loading, a spinner appears in the centre of the gallery until the selected variation is ready.
 
-Fabric and leg links still point to Magento pages. JavaScript fetches the selected page’s server-rendered photo, price and basket fields. It finds the matching SKUs in the iframe’s **CONFIGURATOR_STATE**, then sends **SELECT_SELECTION** with the option, group and selection IDs. Switching between Photo and 3D, changing variations and using Back or Forward all reuse that iframe on the product page. The page warmer continues to fetch HTML and image sizes. The shopper’s browser loads the interactive scene.
+Fabric and leg links still point to Magento pages. JavaScript fetches the selected page’s server-rendered photo, price and basket fields. It finds the matching SKUs in the iframe’s **CONFIGURATOR_STATE**, then sends **SELECT_SELECTION** with the option, group and selection IDs. Switching between Photo and 3D, changing variations and using Back or Forward all reuse that iframe on the product page. The page warmer continues to fetch HTML and image sizes. The iframe enables **progressive=1** and **adaptive=1**. Once 3D is visible, the configurator keeps the current camera view and applies its material transition for the device. In Photo, the gallery keeps the current cutout on screen until the replacement image has decoded.
 
 ## Find the code
 

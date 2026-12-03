@@ -26,7 +26,7 @@ class ProductPage extends AbstractProduct implements IdentityInterface
     {
         $key = trim((string) $this->_scopeConfig->getValue('ov25_images/gallery/embed_key'));
         return $key === '' ? null : 'https://configurator.orbital.vision/' . rawurlencode($key)
-            . '/sku:' . rawurlencode($productSku) . '?hexBgColor=F4F3F0&initialAzimuth=18';
+            . '/sku:' . rawurlencode($productSku) . '?hexBgColor=F4F3F0&initialAzimuth=18&progressive=1&adaptive=1';
     }
 
     public function getIdentities(): array
