@@ -53,6 +53,14 @@ Use a disposable Magento store with PHP 8.3 or 8.4, a working search engine and 
 4. Saving a fabric updates the affected stock and price indexes and purges tagged pages. A warmer GET to a cold page triggers SSR. The warmer follows product, fabric and leg links, reads the declared image URLs and downloads every distinct resize. A warm page-cache hit serves the stored HTML directly.
 5. The worker reuses successful downloads for up to one hour, capped by the remaining advertised cache lifetime. Failed downloads leave the pass incomplete. Visitors can reach the storefront while warming runs.
 
+## Add a 3D view to the gallery
+
+In **Stores → Configuration → Catalog → OV25 Images → 3D gallery**, enter the account’s browser-visible **Product Configurator Access** key in **Storefront embed key**. Choose **Save Config**. The key’s account needs to recognise the same product, fabric and leg SKUs used for the cutout. Leaving this field empty gives shoppers a photo-only gallery.
+
+Open a product and select **View in 3D**. The first click mounts one OV25 iframe for that product SKU. The photo covers the viewer until the configurator confirms the selected fabric and any leg finish. The shopper can then drag the sofa to rotate it.
+
+Fabric and leg links still point to Magento pages. JavaScript fetches the selected page’s server-rendered photo, price and basket fields. It finds the matching SKUs in the iframe’s **CONFIGURATOR_STATE**, then sends **SELECT_SELECTION** with the option, group and selection IDs. Switching between Photo and 3D, changing variations and using Back or Forward all reuse that iframe on the product page. The page warmer continues to fetch HTML and image sizes. The shopper’s browser loads the interactive scene.
+
 ## Find the code
 
 | Responsibility | Entry point |
@@ -61,6 +69,8 @@ Use a disposable Magento store with PHP 8.3 or 8.4, a working search engine and 
 | Build the width URLs and HTML srcset | [ResponsiveImage.php](src/Model/ResponsiveImage.php) |
 | Select a sellable child and its fabric or leg | [CatalogueVariants.php](src/Model/CatalogueVariants.php) |
 | Render the image in Magento | [product.phtml](src/view/frontend/templates/product.phtml) |
+| Switch gallery views and apply a server-rendered variation | [product-gallery.js](src/view/frontend/web/js/product-gallery.js) |
+| Mount the configurator and select its fabric and legs by SKU | [product-scene.js](src/view/frontend/web/js/product-scene.js) |
 | Read one fabric per CSV row | [FabricCsv.php](src/Model/Import/FabricCsv.php) |
 | Create the option, commit changes, index and purge | [FabricRollout.php](src/Model/FabricRollout.php) |
 | Decide which children are missing | [VariationPlanner.php](src/Model/Import/VariationPlanner.php) |

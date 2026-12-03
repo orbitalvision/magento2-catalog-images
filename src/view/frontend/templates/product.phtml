@@ -12,17 +12,38 @@ $name = $product->getName();
 <?php
 $current = $block->selected($variants);
 $image = $block->image($current);
+[$productSku, $fabricSku] = $image['skus'];
+$legSku = $image['skus'][2] ?? '';
+$sceneUrl = $block->configuratorUrl($productSku);
 ?>
 <nav class="ov-crumb" aria-label="Breadcrumb"><a href="<?= $escaper->escapeUrl($block->getUrl('ov25catalog/collection/index')) ?>">Sofas</a><span aria-hidden="true"> / </span><?= $escaper->escapeHtml($name) ?></nav>
-<section class="ov-product">
+<section class="ov-product" data-product-sku="<?= $escaper->escapeHtmlAttr($productSku) ?>"
+    data-fabric-sku="<?= $escaper->escapeHtmlAttr($fabricSku) ?>" data-leg-sku="<?= $escaper->escapeHtmlAttr($legSku) ?>"
+    <?php if ($sceneUrl): ?>data-scene-url="<?= $escaper->escapeUrl($sceneUrl) ?>"
+    data-mage-init='{"Ov25_ImageResolver/js/product-gallery":{}}'<?php endif; ?>>
   <div class="ov-gallery">
-    <a href="<?= $escaper->escapeUrl($image['urls'][1450]) ?>" aria-label="Open full-size product image">
-      <img id="ov25-product-image" itemprop="image" fetchpriority="high" width="1080" height="608"
-           src="<?= $escaper->escapeUrl($image['urls'][1080]) ?>"
-           srcset="<?= $escaper->escapeHtmlAttr($image['srcset'], false) ?>"
-           sizes="(min-width: 1440px) 920px, (min-width: 768px) 65vw, 100vw"
-           alt="<?= $escaper->escapeHtmlAttr($name . ' in ' . $current['fabricLabel']) ?>">
-    </a>
+    <div class="ov-stage">
+      <a class="ov-photo" href="<?= $escaper->escapeUrl($image['urls'][1450]) ?>" aria-label="Open full-size product image">
+        <img id="ov25-product-image" itemprop="image" fetchpriority="high" width="1080" height="608"
+             src="<?= $escaper->escapeUrl($image['urls'][1080]) ?>"
+             srcset="<?= $escaper->escapeHtmlAttr($image['srcset'], false) ?>"
+             sizes="(min-width: 1440px) 920px, (min-width: 768px) 65vw, 100vw"
+             alt="<?= $escaper->escapeHtmlAttr($name . ' in ' . $current['fabricLabel']) ?>">
+      </a>
+    </div>
+    <?php if ($sceneUrl): ?>
+      <div class="ov-gallery-controls" role="group" aria-label="Product gallery" hidden>
+        <button type="button" data-view="photo" aria-pressed="true">
+          <img class="ov-gallery-thumb" src="<?= $escaper->escapeUrl($image['urls'][250]) ?>" width="64" height="36" alt="">
+          Photo
+        </button>
+        <button type="button" data-view="scene" aria-label="View in 3D" aria-pressed="false">
+          <img class="ov-gallery-thumb" src="<?= $escaper->escapeUrl($image['urls'][250]) ?>" width="64" height="36" alt="">
+          View in 3D
+        </button>
+      </div>
+      <p class="ov-scene-status" role="status"></p>
+    <?php endif; ?>
     <?php if ($product->getData('description')): ?><p><?= $escaper->escapeHtml(strip_tags($product->getData('description'))) ?></p><?php endif; ?>
   </div>
   <div class="ov-options">

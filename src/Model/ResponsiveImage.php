@@ -15,7 +15,7 @@ class ResponsiveImage
     {
     }
 
-    /** @return array{resolver: string, urls: array<int, string>, srcset: string} */
+    /** @return array{skus: array, resolver: string, urls: array<int, string>, srcset: string} */
     public function forSkus(array $skus): array
     {
         $url = $this->resolver->url($skus);
@@ -34,6 +34,6 @@ class ResponsiveImage
             $urls[$width] = $prefix . $width;
             $candidates[] = $urls[$width] . ' ' . $width . 'w';
         }
-        return ['resolver' => $url, 'urls' => $urls, 'srcset' => implode(', ', $candidates)];
+        return ['skus' => $skus, 'resolver' => $url, 'urls' => $urls, 'srcset' => implode(', ', $candidates)];
     }
 }

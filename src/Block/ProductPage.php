@@ -21,6 +21,14 @@ class ProductPage extends AbstractProduct implements IdentityInterface
         parent::__construct($context, $data);
     }
 
+    /** A storefront embed key enables the optional 3D gallery for mapped products. */
+    public function configuratorUrl(string $productSku): ?string
+    {
+        $key = trim((string) $this->_scopeConfig->getValue('ov25_images/gallery/embed_key'));
+        return $key === '' ? null : 'https://configurator.orbital.vision/' . rawurlencode($key)
+            . '/sku:' . rawurlencode($productSku) . '?hexBgColor=F4F3F0&initialAzimuth=18';
+    }
+
     public function getIdentities(): array
     {
         return array_merge($this->getProduct()->getIdentities(), $this->library->getIdentities());

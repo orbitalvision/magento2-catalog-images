@@ -12,6 +12,13 @@
                     <comment>Use the first path segment from your public OV25 image URL.</comment>
                 </field>
             </group>
+            <group id="gallery" translate="label" sortOrder="8" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>3D gallery</label>
+                <field id="embed_key" type="text" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Storefront embed key</label>
+                    <comment>Use your browser-visible OV25 Product Configurator Access key. Leave blank for an image-only gallery.</comment>
+                </field>
+            </group>
             <group id="library" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>Shared option SKUs</label>
                 <field id="fabric" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">

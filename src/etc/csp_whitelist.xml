@@ -7,5 +7,10 @@
                 <value id="ov25_cdn" type="host">https://cdn.orbital.vision</value>
             </values>
         </policy>
+        <policy id="frame-src">
+            <values>
+                <value id="ov25_configurator" type="host">https://configurator.orbital.vision</value>
+            </values>
+        </policy>
     </policies>
 </csp_whitelist>
