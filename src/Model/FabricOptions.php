@@ -19,14 +19,16 @@ class FabricOptions
     ) {
     }
 
-    /** @return array<string, string> Reference SKU to merchant-facing option label. */
+    /** @return array<int, string> Magento option ID to the label shown in the reference selector. */
     public function referenceLabels(array $mappings): array
     {
         $labels = [];
         foreach ($this->options->getItems('fabric') as $option) {
-            $sku = $mappings[$option->getValue()] ?? null;
-            if ($sku) {
-                $labels[$sku] = $option->getLabel();
+            $id = (int) $option->getValue();
+            if ($id) {
+                $labels[$id] = isset($mappings[$id])
+                    ? sprintf('%s (%s)', $option->getLabel(), $mappings[$id])
+                    : (string) $option->getLabel();
             }
         }
         return $labels;

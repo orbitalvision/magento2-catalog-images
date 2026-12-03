@@ -28,14 +28,16 @@ Use a disposable Magento store with PHP 8.3 or 8.4, a working search engine and 
     php bin/magento cache:clean
     ~~~
 
-3. Open **Catalog → Add fabric to sofas** in Admin. Select **Download example CSV**, upload the file and choose **Import fabrics**. The CSV contains one fabric.
+3. Open **Catalog → Add a fabric**. Enter **Chambray · Ochre** and **ChamOch**. Choose **Chambray · Brick** as the reference, leave the price adjustment at **0**, then choose **Add a fabric**. This one save creates the shared option, records its OV25 SKU and links the sellable sofa variations.
+
+   For a batch, expand **Import fabrics from CSV** on the same page and upload one row per fabric. The equivalent example row is below.
 
     ~~~csv
     fabric_name,fabric_sku,reference_fabric_sku,price_adjustment
     Chambray · Ochre,ChamOch,ChamBrick,0
     ~~~
 
-4. Open **/ov25catalog/collection/index/** on the storefront. Select **Chambray · Ochre**. All three sofas should appear. Nori has two leg finishes, so the first import creates four simple products. Repeating it keeps all four existing variations and their prices.
+4. Open **/ov25catalog/collection/index/** on the storefront. Select **Chambray · Ochre**. All three sofas should appear. Nori has two leg finishes, so the first save creates four simple products. Submitting the same fabric again keeps all four existing variations and their prices.
 
 5. Run the warmer against the collection through Varnish. Replace the example host with your own. Use **--watch** to repeat after a 30-second pause between passes.
 
@@ -84,7 +86,7 @@ Fabric and leg links still point to Magento pages. JavaScript fetches the select
 
 - Set **Stores → Configuration → Catalog → OV25 Images → Image resolver → OV25 account slug**. Use the first path segment from the account’s public image URL.
 - Set **OV25 product SKU** in the configurable parent’s **OV25 Imagery** attribute group. Set **Default OV25 leg SKU (if rendered)** on sofas with a leg axis.
-- The example expects the global configurable attribute **fabric** and optionally **feet**. Under **Catalog → OV25 Image Library**, map existing reference fabrics and legs to their OV25 SKUs. **Add fabric to sofas** creates new fabric options. Give the merchant the **Add fabrics across sofas** role permission.
+- The example expects the global configurable attribute **fabric** and optionally **feet**. For existing catalogue imagery, map existing fabrics and legs under **Stores → Configuration → Catalog → OV25 Images → Shared option SKUs**. The **Add a fabric** form can use any existing Magento fabric as its reference. CSV imports identify the reference by its mapped OV25 SKU. New fabric mappings are saved automatically. Give the merchant the **Add fabrics across sofas** role permission.
 - Keep the retailer’s product CSV importer. A new sofa needs a linked reference-fabric variation before the fabric import can include it. Reapply the fabric CSV after adding eligible sofas.
 - The sample builds child SKUs from the parent order SKU, fabric SKU and optional leg SKU. New children inherit the reference base price plus the adjustment, tax class, weight and websites. They use made-to-order availability with quantity tracking off. Adapt these rules to the retailer’s order and inventory systems before rollout.
 - Mapped configurable products use the example product layout. The collection has a dedicated route. A custom theme or headless storefront can use the resolver with its own rendering and cache invalidation.
