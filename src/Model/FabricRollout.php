@@ -36,7 +36,7 @@ class FabricRollout
         return $this->options->referenceLabels($this->library->codes('fabric'));
     }
 
-    public function apply(string $label, string $sku, string $reference, string $adjustment): array
+    public function apply(string $label, string $sku, int|string $reference, string $adjustment): array
     {
         if ($label === '' || mb_strlen($label) > 180 || $sku === '' || strlen($sku) > 64
             || preg_match('/[~\x00-\x1F\x7F]/', $sku) || !preg_match('/^-?\d{1,8}(?:\.\d{1,2})?$/D', $adjustment)) {
@@ -52,14 +52,17 @@ class FabricRollout
         }
     }
 
-    private function applyLocked(string $label, string $sku, string $reference, float $adjustment): array
+    private function applyLocked(string $label, string $sku, int|string $reference, float $adjustment): array
     {
         $mappings = $this->library->codes('fabric');
-        $referenceId = array_search($reference, $mappings, true);
-        if ($referenceId === false || $reference === $sku) {
+        $referenceId = is_int($reference) ? $reference : array_search($reference, $mappings, true);
+        if ($referenceId === false || ($mappings[$referenceId] ?? null) === $sku) {
             throw new LocalizedException(__('Choose an existing, different reference fabric.'));
         }
         $optionId = $this->options->existingId($label, $sku, $mappings);
+        if ((int) $referenceId === $optionId) {
+            throw new LocalizedException(__('Choose an existing, different reference fabric.'));
+        }
         $this->resolver->verifyFabric($sku);
         $plan = $this->planner->plan((int) $referenceId, $optionId, $sku, $adjustment);
         if (!$plan['parents'] && !$plan['existing']) {

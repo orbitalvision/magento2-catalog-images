@@ -16,7 +16,7 @@ class Index extends Action implements HttpGetActionInterface
     {
         $page = $this->resultFactory->create(ResultFactory::TYPE_PAGE);
         $page->setActiveMenu(self::ADMIN_RESOURCE);
-        $page->getConfig()->getTitle()->prepend(__('Add fabric to sofas'));
+        $page->getConfig()->getTitle()->prepend(__('Add a fabric'));
         return $page;
     }
 }

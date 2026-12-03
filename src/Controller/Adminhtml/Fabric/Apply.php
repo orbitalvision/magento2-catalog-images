@@ -36,6 +36,13 @@ class Apply extends Action implements HttpPostActionInterface
                     $values[] = trim($value);
                 }
                 [$label, $sku, $reference, $price] = $values;
+                // The form selects a Magento option. Imports identify their reference by SKU.
+                if (isset($row['reference_fabric_id'])) {
+                    $reference = filter_var($row['reference_fabric_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                    if ($reference === false) {
+                        throw new LocalizedException(__('Choose a reference fabric.'));
+                    }
+                }
                 $result = $this->rollout->apply($label, $sku, $reference, $price === '' ? '0' : $price);
                 $this->messageManager->addSuccessMessage(__(
                     '%1 (%2). %3 Created %4 variations across %5 sofas. %6 existing variations kept. %7 sofas outside the reference selection.',

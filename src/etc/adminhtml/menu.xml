@@ -1,7 +1,6 @@
 <?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
     <menu>
-        <add id="Ov25_ImageResolver::add_fabric" title="Add fabric to sofas" module="Ov25_ImageResolver" sortOrder="25" parent="Magento_Catalog::inventory" action="ov25/fabric/index" resource="Ov25_ImageResolver::add_fabric"/>
-        <add id="Ov25_ImageResolver::library" title="OV25 Image Library" module="Ov25_ImageResolver" sortOrder="30" parent="Magento_Catalog::inventory" action="adminhtml/system_config/edit/section/ov25_images" resource="Magento_Catalog::config_catalog"/>
+        <add id="Ov25_ImageResolver::add_fabric" title="Add a fabric" module="Ov25_ImageResolver" sortOrder="25" parent="Magento_Catalog::inventory" action="ov25/fabric/index" resource="Ov25_ImageResolver::add_fabric"/>
     </menu>
 </config>
