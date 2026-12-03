@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="ov25_images" translate="label" sortOrder="480" showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>OV25 Images</label>
+            <tab>catalog</tab>
+            <resource>Magento_Catalog::config_catalog</resource>
+            <group id="resolver" translate="label" sortOrder="5" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Image resolver</label>
+                <field id="account" type="text" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>OV25 account slug</label>
+                    <comment>Use the first path segment from your public OV25 image URL.</comment>
+                </field>
+            </group>
+            <group id="library" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Shared option SKUs</label>
+                <field id="fabric" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Fabric SKUs</label>
+                    <frontend_model>Ov25\ImageResolver\Block\Adminhtml\OptionRows</frontend_model>
+                    <backend_model>Ov25\ImageResolver\Model\OptionRows</backend_model>
+                </field>
+                <field id="feet" translate="label" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Leg SKUs</label>
+                    <frontend_model>Ov25\ImageResolver\Block\Adminhtml\OptionRows</frontend_model>
+                    <backend_model>Ov25\ImageResolver\Model\OptionRows</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

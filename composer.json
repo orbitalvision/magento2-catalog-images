@@ -1,0 +1,23 @@
+{
+    "name": "ov25/magento2-catalog-images",
+    "description": "Resolve responsive product images from OV25 SKUs during Magento storefront rendering.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0",
+        "ext-curl": "*",
+        "magento/framework": "^103.0",
+        "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-catalog-inventory": "^100.4",
+        "magento/module-config": "^101.2",
+        "magento/module-configurable-product": "^100.4",
+        "magento/module-csp": "^100.4",
+        "magento/module-eav": "^102.1",
+        "magento/module-page-cache": "^100.4"
+    },
+    "autoload": {
+        "files": ["src/registration.php"],
+        "psr-4": {"Ov25\\ImageResolver\\": "src/"}
+    }
+}

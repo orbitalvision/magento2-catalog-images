@@ -1,0 +1,63 @@
+<?php
+/** @var \Ov25\ImageResolver\Block\ProductPage $block */
+$product = $block->getProduct();
+$variants = $block->variants();
+$name = $product->getName();
+?>
+<?php if (!$variants): ?>
+    <h1><?= $escaper->escapeHtml($name) ?></h1>
+    <p>No mapped fabric is available for this product.</p>
+    <?php return; ?>
+<?php endif; ?>
+<?php
+$current = $block->selected($variants);
+$image = $block->image($current);
+?>
+<nav class="ov-crumb" aria-label="Breadcrumb"><a href="<?= $escaper->escapeUrl($block->getUrl('ov25catalog/collection/index')) ?>">Sofas</a><span aria-hidden="true"> / </span><?= $escaper->escapeHtml($name) ?></nav>
+<section class="ov-product">
+  <div class="ov-gallery">
+    <a href="<?= $escaper->escapeUrl($image['urls'][1450]) ?>" aria-label="Open full-size product image">
+      <img id="ov25-product-image" itemprop="image" fetchpriority="high" width="1080" height="608"
+           src="<?= $escaper->escapeUrl($image['urls'][1080]) ?>"
+           srcset="<?= $escaper->escapeHtmlAttr($image['srcset'], false) ?>"
+           sizes="(min-width: 1440px) 920px, (min-width: 768px) 65vw, 100vw"
+           alt="<?= $escaper->escapeHtmlAttr($name . ' in ' . $current['fabricLabel']) ?>">
+    </a>
+    <?php if ($product->getData('description')): ?><p><?= $escaper->escapeHtml(strip_tags($product->getData('description'))) ?></p><?php endif; ?>
+  </div>
+  <div class="ov-options">
+    <h1><?= $escaper->escapeHtml($name) ?></h1>
+    <p class="ov-price"><?= $escaper->escapeHtml($current['price']) ?></p>
+    <?php foreach ($block->optionGroups($variants, $current) as $title => $choices): ?>
+        <fieldset>
+            <legend><?= $escaper->escapeHtml($title) ?></legend>
+            <?php foreach ($choices as $choice): ?>
+                <a class="ov-choice" href="<?= $escaper->escapeUrl($choice['url']) ?>"
+                    <?= $choice['selected'] ? 'aria-current="true"' : '' ?>>
+                    <?= $escaper->escapeHtml($choice['label']) ?>
+                </a>
+            <?php endforeach; ?>
+        </fieldset>
+    <?php endforeach; ?>
+    <form action="<?= $escaper->escapeUrl($block->getAddToCartUrl($product)) ?>" method="post">
+      <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+      <input type="hidden" name="product" value="<?= (int) $product->getId() ?>">
+      <?php foreach ($current['attributes'] as $id => $value): ?>
+          <input type="hidden" name="super_attribute[<?= (int) $id ?>]" value="<?= (int) $value ?>">
+      <?php endforeach; ?>
+      <button class="ov-buy" type="submit">Add to basket</button>
+    </form>
+    <details class="ov-source"><summary>Image source and sizes</summary>
+      <p>Order SKU <code><?= $escaper->escapeHtml($current['sku']) ?></code></p>
+      <p><a href="<?= $escaper->escapeUrl($image['resolver']) ?>">SKU resolver request</a></p>
+      <details><summary>View server-rendered srcset</summary>
+        <pre><code><?= $escaper->escapeHtml(str_replace(', ', ",\n", $image['srcset'])) ?></code></pre>
+      </details>
+      <ul>
+          <?php foreach ($image['urls'] as $width => $url): ?>
+              <li><a href="<?= $escaper->escapeUrl($url) ?>"><?= (int) $width ?> px</a></li>
+          <?php endforeach; ?>
+      </ul>
+    </details>
+  </div>
+</section>

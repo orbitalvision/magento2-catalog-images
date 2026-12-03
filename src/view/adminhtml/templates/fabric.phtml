@@ -1,0 +1,43 @@
+<?php
+/** @var \Ov25\ImageResolver\Block\Adminhtml\FabricForm $block */
+$apply = $block->getUrl('ov25/fabric/apply');
+$example = $block->getViewFileUrl('Ov25_ImageResolver::examples/fabric.csv');
+?>
+<p>Enter the fabric as it should appear on the storefront and its SKU in OV25. Magento creates the fabric option and adds a variation to each sofa and leg finish offered in the reference fabric.</p>
+<form method="post" action="<?= $escaper->escapeUrl($apply) ?>">
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="admin__fieldset">
+        <div class="admin__field _required">
+            <label class="admin__field-label" for="fabric-name"><span>Fabric name</span></label>
+            <div class="admin__field-control"><input class="admin__control-text" id="fabric-name" name="fabric_name" placeholder="Chambray · Ochre" required maxlength="180"></div>
+        </div>
+        <div class="admin__field _required">
+            <label class="admin__field-label" for="fabric-sku"><span>OV25 fabric SKU</span></label>
+            <div class="admin__field-control"><input class="admin__control-text" id="fabric-sku" name="fabric_sku" placeholder="ChamOch" required maxlength="64"></div>
+        </div>
+        <div class="admin__field _required">
+            <label class="admin__field-label" for="reference"><span>Reference fabric</span></label>
+            <div class="admin__field-control"><select class="admin__control-select" id="reference" name="reference_fabric_sku" required>
+                <?php foreach ($block->references() as $sku => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($sku) ?>"><?= $escaper->escapeHtml($label . ' (' . $sku . ')') ?></option>
+                <?php endforeach; ?>
+            </select></div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="price"><span>Price adjustment</span></label>
+            <div class="admin__field-control"><input class="admin__control-text" id="price" type="number" step="0.01" name="price_adjustment" value="0">
+            <p class="note">Added to each reference variation’s base price, in the store’s base currency. New variations are available to order with stock quantity tracking off for this made-to-order demo.</p></div>
+        </div>
+        <div class="admin__field"><div class="admin__field-control">
+            <button class="action-primary" type="submit">Add fabric to sofas</button>
+        </div></div>
+    </fieldset>
+</form>
+<h2>Import fabrics from CSV</h2>
+<p>Use one row per fabric. Each row applies to the same sofas and leg finishes as the form above. Reimporting fills in missing variations.</p>
+<p><a download="fabric.csv" href="<?= $escaper->escapeUrl($example) ?>">Download example CSV</a></p>
+<form method="post" enctype="multipart/form-data" action="<?= $escaper->escapeUrl($apply) ?>">
+    <?= $block->getBlockHtml('formkey') ?><input type="hidden" name="mode" value="csv">
+    <label for="fabric-csv">Fabric CSV</label> <input id="fabric-csv" type="file" name="fabric_csv" accept=".csv,text/csv" required>
+    <button class="action-secondary" type="submit">Import fabrics</button>
+</form>

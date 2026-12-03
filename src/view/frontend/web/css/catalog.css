@@ -1,0 +1,35 @@
+.ov-product,
+.ov-cards {
+    display: grid;
+    gap: 2rem;
+}
+.ov-product img,
+.ov-card img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+}
+.ov-choice {
+    display: inline-block;
+    margin: 0 .5rem .5rem 0;
+    padding: .5rem .9rem;
+    border: 1px solid currentColor;
+}
+.ov-choice[aria-current="true"] {
+    font-weight: bold;
+    text-decoration: underline;
+}
+.ov-options fieldset {
+    margin: 1.5rem 0;
+}
+.ov-source {
+    margin-top: 2rem;
+}
+.ov-source pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+    .ov-product { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .ov-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -1,0 +1,26 @@
+<?php [$cards, $fabrics, $filter] = $block->selection(); ?>
+<section class="ov-collection">
+  <h1>Sofas</h1>
+  <?php if (!$cards): ?><p>No mapped sofas are available for this selection.</p><?php endif; ?>
+  <nav class="ov-filter" aria-label="View collection by fabric">
+    <?php foreach ($fabrics as $code => $name): ?>
+        <a class="ov-choice" href="<?= $escaper->escapeUrl($block->getUrl('ov25catalog/collection/index', ['_query' => ['fabric' => $code]])) ?>"
+            <?= $code === $filter ? 'aria-current="true"' : '' ?>>
+            <?= $escaper->escapeHtml($name) ?>
+        </a>
+    <?php endforeach; ?>
+  </nav>
+  <div class="ov-cards">
+    <?php foreach ($cards as $card): ?>
+      <a class="ov-card" href="<?= $escaper->escapeUrl($card['url']) ?>">
+        <img src="<?= $escaper->escapeUrl($card['image']['urls'][720]) ?>"
+             srcset="<?= $escaper->escapeHtmlAttr($card['image']['srcset'], false) ?>"
+             sizes="(min-width: 768px) 30vw, 92vw" width="720" height="405"
+             alt="<?= $escaper->escapeHtmlAttr($card['name'] . ' in ' . $card['variant']['fabricLabel']) ?>">
+        <h2><?= $escaper->escapeHtml($card['name']) ?></h2>
+        <p><?= $escaper->escapeHtml($card['variant']['fabricLabel']) ?></p>
+        <p><?= $escaper->escapeHtml($card['variant']['price']) ?></p>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
